@@ -64,6 +64,102 @@
   - Flow Builder y automatización
 - **Capacidades Técnicas Específicas**
 
+#### 5. [Arquitectura Técnica de Integración](./docs/tecnicos/arquitectura-tecnica-integracion.md)
+**Arquitectura Técnica Completa: Corferias + Neero.ai + Bird.com**
+
+- **Diagrama de Arquitectura General**
+- **Componentes Técnicos Detallados**:
+  - WhatsApp Business API Gateway
+  - Bird.com Platform (CPaaS Layer)
+  - Neero.ai Intelligence Layer
+- **Seguridad y Autenticación**
+- **Especificaciones de Rendimiento**
+- **APIs y Integraciones**
+- **Monitoreo y Observabilidad**
+- **Deployment y DevOps**
+
+### 📋 **Documentación Legal y Compliance**
+
+#### 6. [Marco de Cumplimiento Regulatorio](./docs/legales/marco-cumplimiento-regulatorio.md)
+**Compliance Completo: Ley 1581 + WhatsApp Business + GDPR**
+
+- **Marco Legal Colombiano**:
+  - Ley 1581 de 2012 - Protección de Datos Personales
+  - Decreto 1377 de 2013 - Reglamentario
+  - Registro Nacional de Bases de Datos (RNBD)
+- **Cumplimiento WhatsApp Business Policies**
+- **Compliance con Regulaciones Internacionales**
+- **Medidas de Seguridad Técnicas**
+- **Procedimientos Operacionales**
+
+### 🚀 **Implementación y Roadmap**
+
+#### 7. [Roadmap de Fases de Implementación](./implementacion/roadmap-fases-implementacion.md)
+**Plan de Implementación 12 Meses: Discovery → Pilot → Expansión → Optimización**
+
+- **Cronograma General con Gantt**
+- **Fase 1: Discovery y Diseño (Meses 1-3)**
+- **Fase 2: Programa Pilot (Meses 4-6)**
+- **Fase 3: Expansión y Rollout (Meses 7-9)**
+- **Fase 4: Optimización y Evolución (Meses 10-12)**
+- **Presupuesto Detallado por Fase**
+- **Análisis Financiero y ROI Proyectado**
+
+### 📊 **Análisis Operacional**
+
+#### 8. [Patrones de Tráfico y Métricas](./docs/operaciones/patrones-trafico-metricas.md)
+**Análisis Cuantitativo de Carga y Dimensionamiento**
+
+- **Análisis de Eventos Tier 1**:
+  - FILBo (600,000 visitantes)
+  - Agroexpo (290,000 visitantes)
+  - Feria del Hogar (280,000 visitantes)
+- **Proyección de Consultas WhatsApp**
+- **Dimensionamiento de Infraestructura**
+- **Modelado Predictivo de Carga**
+- **KPIs y Métricas de Rendimiento**
+- **Proyecciones de Crecimiento 2024-2027**
+
+#### 9. [Estrategias de Comunicación por Canal](./docs/operaciones/estrategias-comunicacion-canal.md)
+**Comunicación Optimizada por Tipo de Evento y Audiencia**
+
+- **Segmentación de Audiencias y Canales**
+- **Estrategias por Categoría**:
+  - Eventos B2C Masivos (templates, automatización ventas)
+  - Eventos B2B (lead qualification, follow-up)
+  - Eventos Culturales (curación cultural, personalización)
+- **Protocolos de Escalamiento**
+- **Métricas y Optimización por Canal**
+
+### ⚠️ **Gestión de Riesgos**
+
+#### 10. [Evaluación de Riesgos y Mitigación](./docs/estrategia/evaluacion-riesgos-mitigacion.md)
+**Marco Completo de Gestión de Riesgos del Proyecto**
+
+- **Metodología de Evaluación de Riesgos**
+- **Riesgos Críticos**:
+  - Falla API WhatsApp durante eventos principales
+  - Sobrecarga del sistema en picos de tráfico
+  - Incumplimiento Ley 1581 de 2012
+- **Riesgos de Alta Prioridad**
+- **Matriz de Riesgos y Plan de Acción**
+- **Plan de Contingencia Integrado**
+
+### 🔍 **Investigación de Mercado**
+
+#### 11. [Análisis de Competencia y Mercado](./docs/investigacion/analisis-competencia-mercado.md)
+**Panorama Competitivo y Oportunidades de Mercado LATAM**
+
+- **Panorama Global de Automatización Ferial**
+- **Benchmarking Internacional**:
+  - Messe Frankfurt (Alemania)
+  - Fira Barcelona (España)
+  - COEX (Corea del Sur)
+- **Análisis del Mercado Colombiano**
+- **Soluciones Tecnológicas Competidoras**
+- **Market Sizing (TAM/SAM/SOM)**
+- **Estrategia de Diferenciación**
+
 ---
 
 ## 🎯 **Puntos de Dolor por Categoría de Evento**
