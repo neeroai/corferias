@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corferias + Neero.ai</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0a0e27;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1600px;
+            height: 900px;
+            background: white;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.5);
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            opacity: 1;
+            transform: scale(1);
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Portada */
+        .cover { 
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+        }
+        
+        .logo { font-size: 7rem; font-weight: 900; margin-bottom: 2rem; }
+        .tagline { font-size: 2.5rem; font-weight: 600; margin-bottom: 1rem; }
+        .subtitle { font-size: 1.75rem; opacity: 0.9; margin-bottom: 3rem; }
+        .badge { 
+            background: rgba(255,255,255,0.15);
+            padding: 1rem 2.5rem;
+            border-radius: 100px;
+            font-size: 1.25rem;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        /* Content slides */
+        .content { padding: 5rem; flex: 1; display: flex; flex-direction: column; }
+        h1 { font-size: 3.5rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem; }
+        h2 { font-size: 1.5rem; color: #64748b; margin-bottom: 3rem; font-weight: 400; }
+        
+        /* Stats */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 3rem 0; }
+        .stat { 
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border-top: 5px solid #6366f1;
+        }
+        .stat-num { 
+            font-size: 4.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+        .stat-label { font-size: 1.125rem; color: #475569; font-weight: 500; }
+
+        /* Info box */
+        .info-box {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            padding: 2.5rem;
+            border-radius: 16px;
+            border-left: 6px solid #3b82f6;
+            margin: 2rem 0;
+        }
+        .info-title { font-size: 1.75rem; font-weight: 700; color: #1e3a8a; margin-bottom: 1.5rem; }
+        .locations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; text-align: center; }
+        .loc-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .loc-name { font-size: 1.5rem; font-weight: 700; color: #0ea5e9; }
+        .loc-desc { font-size: 1rem; color: #64748b; }
+
+        /* Callout */
+        .callout {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 3px solid #0ea5e9;
+            margin-top: auto;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0369a1;
+        }
+
+        /* Problems */
+        .problems { display: grid; gap: 1.5rem; margin: 2rem 0; }
+        .problem {
+            padding: 2rem;
+            border-radius: 16px;
+            border-left: 6px solid;
+        }
+        .problem.red { background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color: #dc2626; }
+        .problem.orange { background: linear-gradient(135deg, #fff7ed, #fed7aa); border-color: #ea580c; }
+        .problem.yellow { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #f59e0b; }
+        .problem h3 { font-size: 1.75rem; font-weight: 700; margin-bottom: 1rem; }
+        .problem.red h3 { color: #991b1b; }
+        .problem.orange h3 { color: #9a3412; }
+        .problem.yellow h3 { color: #92400e; }
+        .problem ul { list-style: none; }
+        .problem li {
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 0.75rem;
+            font-size: 1.125rem;
+            line-height: 1.6;
+        }
+        .problem li::before { content: "⚠️"; position: absolute; left: 0; }
+
+        /* Solutions */
+        .solutions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem; margin: 3rem 0; }
+        .solution {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            border: 3px solid #e5e7eb;
+        }
+        .solution:hover { border-color: #6366f1; transform: translateY(-8px); }
+        .solution-icon { font-size: 4rem; margin-bottom: 1.5rem; }
+        .solution-title { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; }
+        .solution-desc { font-size: 1.125rem; color: #64748b; margin-bottom: 1.5rem; }
+        .solution ul { list-style: none; }
+        .solution li {
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 0.875rem;
+            font-size: 1.125rem;
+        }
+        .solution li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #6366f1;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        /* Charts */
+        .charts { margin: 3rem 0; }
+        .chart { margin-bottom: 2rem; }
+        .chart-header { display: flex; justify-content: space-between; margin-bottom: 0.75rem; }
+        .chart-label { font-size: 1.25rem; font-weight: 600; }
+        .chart-value { font-size: 2rem; font-weight: 800; color: #6366f1; }
+        .chart-bg {
+            height: 60px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            border-radius: 12px;
+            transition: width 1.2s ease;
+        }
+
+        /* WhatsApp mockup */
+        .mockup { display: flex; gap: 3rem; margin: 2rem 0; flex: 1; }
+        .mockup-info { flex: 1; display: flex; flex-direction: column; }
+        .mockup-section { margin-bottom: 2rem; }
+        .mockup-section h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
+        .mockup-section ul { list-style: none; }
+        .mockup-section li {
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 0.75rem;
+            font-size: 1.125rem;
+        }
+        .mockup-section.problem li::before { content: "✗"; position: absolute; left: 0; color: #dc2626; font-weight: 700; font-size: 1.5rem; }
+        .mockup-section.solution li::before { content: "✓"; position: absolute; left: 0; color: #16a34a; font-weight: 700; font-size: 1.5rem; }
+
+        .impact {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            padding: 2rem;
+            border-radius: 12px;
+            border-left: 5px solid #16a34a;
+            margin-top: auto;
+        }
+        .impact-num { font-size: 3rem; font-weight: 900; color: #065f46; margin-bottom: 0.5rem; }
+        .impact-label { font-size: 1.125rem; color: #047857; font-weight: 600; }
+
+        /* Phone */
+        .phone {
+            width: 400px;
+            height: 800px;
+            background: #000;
+            border-radius: 50px;
+            padding: 16px;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.4);
+            flex-shrink: 0;
+            position: relative;
+        }
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 35px;
+            background: #000;
+            border-radius: 0 0 25px 25px;
+            z-index: 10;
+        }
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: #0b141a;
+            border-radius: 38px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .wa-header {
+            background: #202c33;
+            padding: 3.5rem 1.25rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .wa-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .wa-name { font-size: 1.125rem; font-weight: 600; color: #e9edef; }
+        .wa-status { font-size: 0.875rem; color: #8696a0; }
+        .wa-chat {
+            flex: 1;
+            background: #0b141a;
+            padding: 1.25rem;
+            overflow-y: auto;
+        }
+        .msg {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+        .msg-bubble {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            line-height: 1.5;
+        }
+        .msg-user { justify-content: flex-end; }
+        .msg-user .msg-bubble {
+            background: #005c4b;
+            color: #fff;
+            border-radius: 10px 10px 2px 10px;
+        }
+        .msg-bot { justify-content: flex-start; }
+        .msg-bot .msg-bubble {
+            background: #202c33;
+            color: #e9edef;
+            border-radius: 10px 10px 10px 2px;
+        }
+        .msg-time {
+            font-size: 0.6875rem;
+            color: rgba(255,255,255,0.5);
+            margin-top: 0.375rem;
+            text-align: right;
+        }
+
+        /* Next steps */
+        .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 3rem 0 2rem; }
+        .step {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border-top: 5px solid #6366f1;
+        }
+        .step-num {
+            font-size: 4.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        .step-week { font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem; }
+        .step-label { font-size: 1rem; color: #64748b; }
+
+        /* Navigation */
+        .nav {
+            background: rgba(15,23,42,0.98);
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .nav-btn {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+        .nav-btn:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+        .nav-btn:disabled {
+            background: #475569;
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .counter { font-size: 1.25rem; color: white; font-weight: 600; }
+
+        .hl { background: linear-gradient(135deg, #fef3c7, #fde047); padding: 0.25rem 0.5rem; border-radius: 6px; font-weight: 700; color: #78350f; }
+
+        /* Multimodal features */
+        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 3rem 0; }
+        .feature {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border-top: 5px solid #6366f1;
+        }
+        .feature-icon { font-size: 4.5rem; margin-bottom: 1.5rem; }
+        .feature-title { font-size: 1.75rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem; }
+        .feature-example {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            text-align: left;
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            color: #475569;
+            border-left: 4px solid #6366f1;
+        }
+        .feature-tech { font-size: 0.875rem; color: #64748b; margin-top: 1rem; font-weight: 600; }
+
+        /* Platform features */
+        .platform-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem; margin: 2rem 0; }
+        .platform-feature {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 2.5rem;
+            border-radius: 16px;
+            border-left: 5px solid #6366f1;
+        }
+        .platform-feature h3 { font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem; }
+        .platform-feature ul { list-style: none; }
+        .platform-feature li {
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 0.875rem;
+            font-size: 1.125rem;
+        }
+        .platform-feature li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #6366f1;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        /* Event types */
+        .event-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 3rem 0; }
+        .event-type {
+            background: white;
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            border: 3px solid #e5e7eb;
+        }
+        .event-type:hover { border-color: #6366f1; transform: translateY(-8px); transition: all 0.3s; }
+        .event-type-title { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; color: #0f172a; }
+        .event-type-label { font-size: 1rem; color: #64748b; margin-bottom: 1.5rem; text-transform: uppercase; font-weight: 600; }
+        .event-type ul { list-style: none; }
+        .event-type li {
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 0.875rem;
+            font-size: 1.125rem;
+        }
+        .event-type li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #6366f1;
+            font-weight: 700;
+        }
+
+        /* Benefits */
+        .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 3rem 0; }
+        .benefit {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            border-top: 5px solid #6366f1;
+        }
+        .benefit-title { font-size: 1.75rem; font-weight: 700; color: #0f172a; margin-bottom: 2rem; text-align: center; }
+        .benefit ul { list-style: none; }
+        .benefit li {
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 1rem;
+            font-size: 1.125rem;
+            line-height: 1.5;
+        }
+        .benefit li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #16a34a;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        /* Tech stack */
+        .tech-section { margin: 2rem 0; }
+        .tech-section h3 { font-size: 1.75rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; }
+        .tech-list {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 2rem;
+            border-radius: 16px;
+            border-left: 5px solid #6366f1;
+            margin-bottom: 2rem;
+        }
+        .tech-list ul { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .tech-list li {
+            padding-left: 2rem;
+            position: relative;
+            font-size: 1.125rem;
+        }
+        .tech-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #6366f1;
+            font-weight: 700;
+        }
+
+        /* Clients */
+        .client-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 3rem 0; }
+        .client-sector {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            border-top: 5px solid #6366f1;
+            text-align: center;
+        }
+        .client-sector-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+        .client-sector-title { font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem; }
+        .client-sector ul { list-style: none; text-align: left; }
+        .client-sector li {
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 0.75rem;
+            font-size: 1.125rem;
+        }
+        .client-sector li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #6366f1;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="slide-wrapper">
+
+            <!-- 1. PORTADA -->
+            <div class="slide active cover">
+                <div class="logo">neero.ai</div>
+                <div class="tagline">Better Conversations, More Conversions</div>
+                <div class="subtitle">Agentes de IA + WhatsApp para Corferias</div>
+                <div class="badge">Partner: <strong>BIRD</strong> - Plataforma Omnicanal Enterprise</div>
+            </div>
+
+            <!-- 2. CORFERIAS -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Corferias - Motor de Progreso Nacional</h1>
+                    <h2>60+ Ferias y Eventos Anuales impulsando la economía colombiana</h2>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-num">$20B</div>
+                            <div class="stat-label">Impacto económico<br>(1.3% PIB nacional)</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-num">4.7%</div>
+                            <div class="stat-label">del PIB de Bogotá</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-num">62K</div>
+                            <div class="stat-label">empleos generados<br>anualmente</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-title">Presencia Nacional</div>
+                        <div class="locations">
+                            <div>
+                                <div class="loc-icon">📍</div>
+                                <div class="loc-name">Bogotá</div>
+                                <div class="loc-desc">Sede Principal</div>
+                            </div>
+                            <div>
+                                <div class="loc-icon">📍</div>
+                                <div class="loc-name">Barranquilla</div>
+                                <div class="loc-desc">Puerta de Oro</div>
+                            </div>
+                            <div>
+                                <div class="loc-icon">📍</div>
+                                <div class="loc-name">Cartagena</div>
+                                <div class="loc-desc">Centro de Convenciones</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="callout">Visión 2028: "Ferias 4.0" - Transformación Digital</div>
+                </div>
+            </div>
+
+            <!-- 3. DESAFÍOS -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Los Desafíos Actuales</h1>
+                    <h2>Puntos críticos que afectan la experiencia y el ROI</h2>
+
+                    <div class="problems">
+                        <div class="problem red">
+                            <h3>⚠️ Pre-Evento</h3>
+                            <ul>
+                                <li><span class="hl">46% de abandono</span> en registro online</li>
+                                <li>3,200 llamadas diarias saturando el call center</li>
+                                <li>72 horas de tiempo promedio de respuesta</li>
+                            </ul>
+                        </div>
+
+                        <div class="problem orange">
+                            <h3>⚠️ Durante el Evento</h3>
+                            <ul>
+                                <li>Personal saturado en horas pico (10-12 PM, 3-5 PM)</li>
+                                <li><span class="hl">30% de visitantes</span> se pierden en el recinto</li>
+                                <li>65% de leads sin seguimiento inmediato</li>
+                                <li>Oportunidades de cross-selling perdidas</li>
+                            </ul>
+                        </div>
+
+                        <div class="problem yellow">
+                            <h3>⚠️ Post-Evento</h3>
+                            <ul>
+                                <li>Solo <span class="hl">15% de conversión</span> efectiva de leads</li>
+                                <li>21 días promedio para hacer follow-up (tarde)</li>
+                                <li>Datos fragmentados sin insights accionables</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. SOLUCIÓN -->
+            <div class="slide">
+                <div class="content">
+                    <h1>La Solución</h1>
+                    <h2>Agentes de IA Autónomos + Plataforma Omnicanal Enterprise</h2>
+
+                    <div class="solutions">
+                        <div class="solution">
+                            <div class="solution-icon">🤖</div>
+                            <div class="solution-title">neero.ai</div>
+                            <div class="solution-desc">Agentes conversacionales con IA avanzada</div>
+                            <ul>
+                                <li>Entienden texto, voz, imágenes y documentos</li>
+                                <li>Entrenamiento personalizado por cada feria</li>
+                                <li>Multilingüe con contexto cultural colombiano</li>
+                                <li>Aprendizaje continuo de cada interacción</li>
+                            </ul>
+                        </div>
+
+                        <div class="solution">
+                            <div class="solution-icon">🚀</div>
+                            <div class="solution-title">Bird.com</div>
+                            <div class="solution-desc">Infraestructura enterprise confiable</div>
+                            <ul>
+                                <li>99.9% SLA de disponibilidad garantizado</li>
+                                <li>WhatsApp Business API oficial</li>
+                                <li>Escalabilidad para millones de mensajes</li>
+                                <li>Omnicanal: WhatsApp, Instagram, Email, SMS</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="callout">La Alianza Perfecta: IA de última generación + Infraestructura enterprise</div>
+                </div>
+            </div>
+
+            <!-- 5. WHATSAPP -->
+            <div class="slide">
+                <div class="content">
+                    <h1>¿Por Qué WhatsApp?</h1>
+                    <h2>El canal #1 en Colombia con engagement sin precedentes</h2>
+
+                    <div class="stats" style="margin-bottom: 2rem;">
+                        <div class="stat">
+                            <div class="stat-num">80%</div>
+                            <div class="stat-label">Mensajes leídos<br>en 5 minutos</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-num">70%</div>
+                            <div class="stat-label">Prefiere WhatsApp<br>vs llamada</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-num">46%</div>
+                            <div class="stat-label">Reducción en<br>llamadas al call center</div>
+                        </div>
+                    </div>
+
+                    <div class="charts">
+                        <div class="chart">
+                            <div class="chart-header">
+                                <div class="chart-label">Adopción de WhatsApp en Colombia</div>
+                                <div class="chart-value">+80%</div>
+                            </div>
+                            <div class="chart-bg">
+                                <div class="chart-fill" data-width="85%" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="chart">
+                            <div class="chart-header">
+                                <div class="chart-label">Tasa de apertura de mensajes</div>
+                                <div class="chart-value">+75%</div>
+                            </div>
+                            <div class="chart-bg">
+                                <div class="chart-fill" data-width="78%" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="chart">
+                            <div class="chart-header">
+                                <div class="chart-label">Preferencia vs otros canales</div>
+                                <div class="chart-value">+65%</div>
+                            </div>
+                            <div class="chart-bg">
+                                <div class="chart-fill" data-width="68%" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. CASO FILBO -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Caso de Uso: FILBo Literario</h1>
+                    <h2>Asistente personal de literatura</h2>
+
+                    <div class="mockup">
+                        <div class="mockup-info">
+                            <div class="mockup-section problem">
+                                <h3>El Problema</h3>
+                                <ul>
+                                    <li>Visitantes abrumados por +2,300 actividades</li>
+                                    <li>Difícil encontrar autores entre +570 expositores</li>
+                                    <li>Oportunidades perdidas en firmas de libros</li>
+                                </ul>
+                            </div>
+
+                            <div class="mockup-section solution">
+                                <h3>La Solución</h3>
+                                <ul>
+                                    <li>Recomendaciones según gustos literarios</li>
+                                    <li>Agenda automática con recordatorios</li>
+                                    <li>Navegación en tiempo real</li>
+                                    <li>Sin apps adicionales que descargar</li>
+                                </ul>
+                            </div>
+
+                            <div class="impact">
+                                <div class="impact-num">Experiencia Personalizada</div>
+                                <div class="impact-label">Zero fricción - Todo en WhatsApp</div>
+                            </div>
+                        </div>
+
+                        <div class="phone">
+                            <div class="notch"></div>
+                            <div class="screen">
+                                <div class="wa-header">
+                                    <div class="wa-avatar">🤖</div>
+                                    <div>
+                                        <div class="wa-name">FILBo Literario</div>
+                                        <div class="wa-status">en línea</div>
+                                    </div>
+                                </div>
+                                <div class="wa-chat">
+                                    <div class="msg msg-user">
+                                        <div class="msg-bubble">
+                                            Me gusta la literatura latinoamericana
+                                            <div class="msg-time">10:23 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="msg msg-bot">
+                                        <div class="msg-bubble">
+                                            ¡Perfecto! Hoy tienes:<br><br>
+                                            📚 <strong>11:00 AM</strong> - "Novela Histórica"<br>
+                                            👤 Laura Restrepo<br>
+                                            📍 Auditorio 2, Pabellón 3<br><br>
+                                            📚 <strong>3:00 PM</strong> - Firma de libros<br>
+                                            👤 Jorge Franco<br>
+                                            📍 Stand Editorial Planeta<br><br>
+                                            ¿Te las agrego a tu agenda?
+                                            <div class="msg-time">10:23 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="msg msg-user">
+                                        <div class="msg-bubble">
+                                            Sí, las dos
+                                            <div class="msg-time">10:24 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="msg msg-bot">
+                                        <div class="msg-bubble">
+                                            ✅ ¡Listo! Te enviaré recordatorios 30 min antes.<br><br>
+                                            ¿Quieres ayuda para llegar?
+                                            <div class="msg-time">10:24 AM</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. BOLETERÍA -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Boletería Conversacional</h1>
+                    <h2>Checkout completo en WhatsApp - 3 minutos</h2>
+
+                    <div class="mockup">
+                        <div class="mockup-info">
+                            <div class="mockup-section problem">
+                                <h3>El Problema</h3>
+                                <ul>
+                                    <li><span class="hl">46% abandono</span> en registro online</li>
+                                    <li>Proceso complejo y fragmentado</li>
+                                    <li>Fricción en cada paso del funnel</li>
+                                </ul>
+                            </div>
+
+                            <div class="mockup-section solution">
+                                <h3>La Solución</h3>
+                                <ul>
+                                    <li>Conversación natural → Pago → Boleta QR</li>
+                                    <li>Integración con PSE, tarjetas, efectivo</li>
+                                    <li>QR enviado a WhatsApp + email</li>
+                                    <li>Apple/Google Wallet automático</li>
+                                </ul>
+                            </div>
+
+                            <div class="impact">
+                                <div class="impact-num">46% → 82%</div>
+                                <div class="impact-label">Tasa de conversión esperada</div>
+                            </div>
+                        </div>
+
+                        <div class="phone">
+                            <div class="notch"></div>
+                            <div class="screen">
+                                <div class="wa-header">
+                                    <div class="wa-avatar">🎫</div>
+                                    <div>
+                                        <div class="wa-name">Feria del Hogar</div>
+                                        <div class="wa-status">en línea</div>
+                                    </div>
+                                </div>
+                                <div class="wa-chat">
+                                    <div class="msg msg-bot">
+                                        <div class="msg-bubble">
+                                            ¡Hola! Bienvenido a Feria del Hogar 2026<br><br>
+                                            🎫 <strong>Opciones:</strong><br>
+                                            • Entrada General: $25,000<br>
+                                            • Familiar (4): $80,000 <span style="background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem;">-20%</span><br><br>
+                                            ¿Cuál prefieres?
+                                            <div class="msg-time">9:15 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="msg msg-user">
+                                        <div class="msg-bubble">Familiar<div class="msg-time">9:15 AM</div></div>
+                                    </div>
+                                    <div class="msg msg-bot">
+                                        <div class="msg-bubble">
+                                            Perfecto. ¿Para qué día?<br>
+                                            📅 Sábado 15 Julio<br>
+                                            📅 Domingo 16 Julio
+                                            <div class="msg-time">9:16 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="msg msg-user">
+                                        <div class="msg-bubble">Sábado 15<div class="msg-time">9:16 AM</div></div>
+                                    </div>
+                                    <div class="msg msg-bot">
+                                        <div class="msg-bubble">
+                                            ✅ <strong>Resumen:</strong><br>
+                                            🎫 Familiar - Sáb 15 Jul<br>
+                                            💰 $80,000<br><br>
+                                            💳 Tarjeta | 🏦 PSE | 💵 Efectivo
+                                            <div class="msg-time">9:17 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="msg msg-bot">
+                                        <div class="msg-bubble">
+                                            ✅ <strong>¡Listo!</strong><br>
+                                            [QR CODE]<br><br>
+                                            📧 Enviada a tu email<br>
+                                            📱 Guardada en Wallet
+                                            <div class="msg-time">9:18 AM</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. MATCHMAKING -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Matchmaking B2B Inteligente</h1>
+                    <h2>Conectando compradores con proveedores relevantes</h2>
+
+                    <div class="mockup">
+                        <div class="mockup-info">
+                            <div class="mockup-section problem">
+                                <h3>El Problema (Agroexpo)</h3>
+                                <ul>
+                                    <li>Expositores invierten $5K-50K USD en stands</li>
+                                    <li>Visitantes no saben qué stands visitar</li>
+                                    <li>Oportunidades perdidas por falta de conexión</li>
+                                </ul>
+                            </div>
+
+                            <div class="mockup-section solution">
+                                <h3>El Valor</h3>
+                                <ul>
+                                    <li><strong>Visitantes:</strong> Proveedores en minutos</li>
+                                    <li><strong>Expositores:</strong> Leads pre-calificados</li>
+                                    <li>Matchmaking basado en necesidades reales</li>
+                                    <li>ROI medible para ambas partes</li>
+                                </ul>
+                            </div>
+
+                            <div class="impact">
+                                <div class="impact-num">+30% Conversión</div>
+                                <div class="impact-label">De visitantes a leads calificados</div>
+                            </div>
+                        </div>
+
+                        <div class="phone">
+                            <div class="notch"></div>
+                            <div class="screen">
+                                <div class="wa-header">
+                                    <div class="wa-avatar">🚜</div>
+                                    <div>
+                                        <div class="wa-name">Agroexpo</div>
+                                        <div class="wa-status">en línea</div>
+                                    </div>
+                                </div>
+                                <div class="wa-chat">
+                                    <div class="msg msg-bot">
+                                        <div class="msg-bubble">
+                                            Bienvenido a Agroexpo 2026 🚜<br><br>
+                                            ¿Qué buscas?<br>
+                                            🌾 Maquinaria<br>
+                                            🌱 Insumos<br>
+                                            📊 Tecnología
+                                            <div class="msg-time">11:30 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="msg msg-user">
+                                        <div class="msg-bubble">
+                                            Maquinaria para drones agrícolas
+                                            <div class="msg-time">11:31 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="msg msg-bot">
+                                        <div class="msg-bubble">
+                                            Perfecto! Estos son ideales:<br><br>
+                                            <strong>1️⃣ DJI Agriculture</strong><br>
+                                            📍 Pabellón 3, Stand A-18<br>
+                                            💰 $25M-$80M COP<br>
+                                            📊 ROI: 18 meses<br><br>
+                                            <strong>2️⃣ AgEagle LATAM</strong><br>
+                                            📍 Stand B-22<br>
+                                            💰 Desde $18M<br>
+                                            🎁 15% descuento<br><br>
+                                            ¿Agenda demo con DJI?
+                                            <div class="msg-time">11:31 AM</div>
+                                        </div>
+                                    </div>
+                                    <div class="msg msg-user">
+                                        <div class="msg-bubble">Sí<div class="msg-time">11:32 AM</div></div>
+                                    </div>
+                                    <div class="msg msg-bot">
+                                        <div class="msg-bubble">
+                                            ✅ <strong>Confirmado!</strong><br><br>
+                                            📅 Hoy 2:30 PM<br>
+                                            📍 Stand A-18<br>
+                                            👤 Ing. Roberto Castillo<br>
+                                            ⏱️ 30 min<br><br>
+                                            Te recordaré 30 min antes
+                                            <div class="msg-time">11:32 AM</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. MÁS QUE SOLO TEXTO -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Más Que Solo Texto</h1>
+                    <h2>Agentes Multimodales: Ven, Escuchan y Entienden</h2>
+
+                    <div class="features">
+                        <div class="feature">
+                            <div class="feature-icon">📷</div>
+                            <div class="feature-title">Imagen</div>
+                            <div class="feature-example">
+                                <strong>Usuario envía foto de un producto</strong><br><br>
+                                🤖 "Este es el modelo XZ-2000 de la marca ACME. Lo encuentras en Stand B-15, Pabellón 2"
+                            </div>
+                            <div class="feature-tech">Tecnología: GPT-4 Vision</div>
+                        </div>
+
+                        <div class="feature">
+                            <div class="feature-icon">🎤</div>
+                            <div class="feature-title">Voz</div>
+                            <div class="feature-example">
+                                <strong>Usuario envía nota de voz mientras camina</strong><br><br>
+                                👤 "¿Dónde están los baños?"<br><br>
+                                🤖 [Transcribe y responde] "Los baños más cercanos están a 80 metros, Pabellón 3 Norte..."
+                            </div>
+                            <div class="feature-tech">Tecnología: Whisper AI</div>
+                        </div>
+
+                        <div class="feature">
+                            <div class="feature-icon">📄</div>
+                            <div class="feature-title">Documentos</div>
+                            <div class="feature-example">
+                                <strong>Expositor envía PDF con factura</strong><br><br>
+                                🤖 "He revisado tu documento. El pedido #4582 llegará el martes 14 a las 8:00 AM"
+                            </div>
+                            <div class="feature-tech">Tecnología: OCR + Claude</div>
+                        </div>
+                    </div>
+
+                    <div class="callout">
+                        Interacción natural en cualquier formato - Cero fricción
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10. PLATAFORMA BIRD.COM -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Plataforma Bird.com</h1>
+                    <h2>Omnicanal Enterprise con IA Integrada</h2>
+
+                    <div class="platform-grid">
+                        <div class="platform-feature">
+                            <h3>Características Clave</h3>
+                            <ul>
+                                <li>Canales: WhatsApp, Instagram, Facebook, Email, SMS</li>
+                                <li>Flow Builder Visual sin código</li>
+                                <li>IA Nativa: OpenAI, Anthropic Claude</li>
+                                <li>Analytics 360° en tiempo real</li>
+                                <li>Escalabilidad Cloud (AWS/Azure)</li>
+                                <li>99.9% SLA garantizado</li>
+                            </ul>
+                        </div>
+
+                        <div class="platform-feature">
+                            <h3>Compatibilidad Corferias</h3>
+                            <ul>
+                                <li>Econexia (ecosistema digital)</li>
+                                <li>Sistema de boletería actual</li>
+                                <li>CRM corporativo</li>
+                                <li>Google Ads attribution</li>
+                                <li>Salesforce / HubSpot</li>
+                                <li>E-commerce integrations</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-title">Integraciones Enterprise</div>
+                        <div class="locations">
+                            <div>
+                                <div class="loc-icon">🔌</div>
+                                <div class="loc-name">CRM</div>
+                                <div class="loc-desc">Salesforce, HubSpot</div>
+                            </div>
+                            <div>
+                                <div class="loc-icon">💳</div>
+                                <div class="loc-name">Pagos</div>
+                                <div class="loc-desc">PSE, Stripe, PayPal</div>
+                            </div>
+                            <div>
+                                <div class="loc-icon">📊</div>
+                                <div class="loc-name">Analytics</div>
+                                <div class="loc-desc">Google Analytics, Mixpanel</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 11. SEGMENTACIÓN POR TIPO DE EVENTO -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Segmentación por Tipo de Evento</h1>
+                    <h2>Solución Personalizada Según el Evento</h2>
+
+                    <div class="event-types">
+                        <div class="event-type">
+                            <div class="event-type-label">B2C Events</div>
+                            <div class="event-type-title">🛍️ Consumo</div>
+                            <ul>
+                                <li>Feria del Hogar</li>
+                                <li>SOFA</li>
+                                <li>NextCar</li>
+                            </ul>
+                            <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 12px; border-left: 4px solid #dc2626;">
+                                <strong style="color: #991b1b;">Pain Point:</strong><br>
+                                <span style="color: #475569;">Navegación saturada, colas, info dispersa</span>
+                            </div>
+                            <div style="margin-top: 1rem; padding: 1.5rem; background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius: 12px; border-left: 4px solid #16a34a;">
+                                <strong style="color: #065f46;">Solución:</strong><br>
+                                <span style="color: #475569;">Guía personalizada, pre-compra, ofertas en tiempo real</span>
+                            </div>
+                        </div>
+
+                        <div class="event-type">
+                            <div class="event-type-label">B2B Events</div>
+                            <div class="event-type-title">🤝 Negocios</div>
+                            <ul>
+                                <li>FIB</li>
+                                <li>Agroexpo</li>
+                                <li>Meditech</li>
+                            </ul>
+                            <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 12px; border-left: 4px solid #dc2626;">
+                                <strong style="color: #991b1b;">Pain Point:</strong><br>
+                                <span style="color: #475569;">Captura de leads ineficiente, seguimiento manual</span>
+                            </div>
+                            <div style="margin-top: 1rem; padding: 1.5rem; background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius: 12px; border-left: 4px solid #16a34a;">
+                                <strong style="color: #065f46;">Solución:</strong><br>
+                                <span style="color: #475569;">Matchmaking inteligente, CRM en vivo, ROI medible</span>
+                            </div>
+                        </div>
+
+                        <div class="event-type">
+                            <div class="event-type-label">Cultural Events</div>
+                            <div class="event-type-title">🎨 Cultura</div>
+                            <ul>
+                                <li>FILBo</li>
+                                <li>Comic Con</li>
+                                <li>Expoartesanías</li>
+                            </ul>
+                            <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 12px; border-left: 4px solid #dc2626;">
+                                <strong style="color: #991b1b;">Pain Point:</strong><br>
+                                <span style="color: #475569;">Programación compleja, registro complicado</span>
+                            </div>
+                            <div style="margin-top: 1rem; padding: 1.5rem; background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius: 12px; border-left: 4px solid #16a34a;">
+                                <strong style="color: #065f46;">Solución:</strong><br>
+                                <span style="color: #475569;">Agendas personalizadas, inmersión, comunidad</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12. BENEFICIOS ESPERADOS -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Beneficios Esperados</h1>
+                    <h2>Impacto medible en todas las partes interesadas</h2>
+
+                    <div class="benefits">
+                        <div class="benefit">
+                            <div class="benefit-title">👥 Para Visitantes</div>
+                            <ul>
+                                <li>Experiencia personalizada según intereses</li>
+                                <li>Ahorro de 25-30 minutos en navegación</li>
+                                <li>Acceso a ofertas exclusivas del evento</li>
+                                <li>Sin apps adicionales que descargar</li>
+                            </ul>
+                        </div>
+
+                        <div class="benefit">
+                            <div class="benefit-title">📈 Para Expositores</div>
+                            <ul>
+                                <li>Mayor visibilidad con audiencia objetivo</li>
+                                <li>Incremento de 25-30% en conversiones</li>
+                                <li>Follow-up automatizado post-feria</li>
+                                <li>Dashboard con métricas en tiempo real</li>
+                            </ul>
+                        </div>
+
+                        <div class="benefit">
+                            <div class="benefit-title">🏢 Para Corferias</div>
+                            <ul>
+                                <li>Reducción del 35% en costos operacionales</li>
+                                <li>Mejora del 40% en satisfacción general</li>
+                                <li>Posicionamiento como líder en innovación</li>
+                                <li>Datos accionables para mejores decisiones</li>
+                                <li>Nuevo servicio premium para expositores</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="callout">
+                        Win-Win-Win: Mejor experiencia + Mayor ROI + Diferenciación competitiva
+                    </div>
+                </div>
+            </div>
+
+            <!-- 13. TECNOLOGÍA Y ALIANZAS -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Tecnología y Alianzas</h1>
+                    <h2>Construido Sobre las Mejores Plataformas</h2>
+
+                    <div class="tech-section">
+                        <h3>Alianza Exclusiva Bird.com</h3>
+                        <div class="tech-list">
+                            <ul>
+                                <li>Acceso premium a APIs</li>
+                                <li>Escalabilidad global</li>
+                                <li>Soporte prioritario 24/7</li>
+                                <li>99.9% SLA garantizado</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="tech-section">
+                        <h3>Stack Tecnológico</h3>
+                        <div class="tech-list">
+                            <ul>
+                                <li><strong>IA:</strong> OpenAI (GPT-4), Anthropic Claude</li>
+                                <li><strong>Multimodal:</strong> GPT-4 Vision, Whisper</li>
+                                <li><strong>Cloud:</strong> AWS, Azure</li>
+                                <li><strong>Infraestructura:</strong> Bird.com CPaaS</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="tech-section">
+                        <h3>Seguridad y Cumplimiento</h3>
+                        <div class="tech-list">
+                            <ul>
+                                <li>SOC 2 Type II Certified</li>
+                                <li>ISO 27001 Compliance</li>
+                                <li>Ley 1581 de 2012 (Colombia)</li>
+                                <li>GDPR Ready</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="callout">
+                        Ventaja Competitiva: Tecnología enterprise + Especialización LATAM
+                    </div>
+                </div>
+            </div>
+
+            <!-- 14. NUESTROS CLIENTES -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Nuestros Clientes</h1>
+                    <h2>Empresas Líderes Confían en Neero</h2>
+
+                    <div class="client-grid">
+                        <div class="client-sector">
+                            <div class="client-sector-icon">🏦</div>
+                            <div class="client-sector-title">Financiero</div>
+                            <ul>
+                                <li>Valo</li>
+                                <li>Creditítulos</li>
+                                <li>Finsocial</li>
+                            </ul>
+                        </div>
+
+                        <div class="client-sector">
+                            <div class="client-sector-icon">🏢</div>
+                            <div class="client-sector-title">Inmobiliario</div>
+                            <ul>
+                                <li>Urbanista</li>
+                                <li>Provivienda</li>
+                                <li>Cusezar</li>
+                            </ul>
+                        </div>
+
+                        <div class="client-sector">
+                            <div class="client-sector-icon">🎓</div>
+                            <div class="client-sector-title">Educación</div>
+                            <ul>
+                                <li>Universidad Americana</li>
+                            </ul>
+                        </div>
+
+                        <div class="client-sector">
+                            <div class="client-sector-icon">🛍️</div>
+                            <div class="client-sector-title">Retail</div>
+                            <ul>
+                                <li>KOAJ</li>
+                            </ul>
+                        </div>
+
+                        <div class="client-sector">
+                            <div class="client-sector-icon">⚕️</div>
+                            <div class="client-sector-title">Salud</div>
+                            <ul>
+                                <li>Dr. Andrés Durán</li>
+                            </ul>
+                        </div>
+
+                        <div class="client-sector">
+                            <div class="client-sector-icon">🛒</div>
+                            <div class="client-sector-title">Consumo Masivo</div>
+                            <ul>
+                                <li>Claro</li>
+                                <li>Nestlé</li>
+                                <li>Colgate</li>
+                                <li>Nosotras</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="callout">
+                        Track Record: Implementaciones exitosas en sectores diversos
+                    </div>
+                </div>
+            </div>
+
+            <!-- 15. PRÓXIMOS PASOS -->
+            <div class="slide">
+                <div class="content">
+                    <h1>Próximos Pasos</h1>
+                    <h2>Ruta de implementación en 90 días</h2>
+
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-num">1️⃣</div>
+                            <div class="step-week">Semana 1-2</div>
+                            <div class="step-label">Taller Técnico</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">2️⃣</div>
+                            <div class="step-week">Semana 3-4</div>
+                            <div class="step-label">Definición Piloto</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">3️⃣</div>
+                            <div class="step-week">Semana 5-10</div>
+                            <div class="step-label">Entrenamiento IA</div>
+                        </div>
+                    </div>
+
+                    <div class="problems">
+                        <div class="problem" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-color: #2563eb;">
+                            <h3 style="color: #1e40af;">Paso 1: Taller Técnico</h3>
+                            <ul>
+                                <li style="font-size: 1.125rem;">Sesión con equipos IT, Marketing y Operaciones</li>
+                                <li style="font-size: 1.125rem;">Revisión de sistemas actuales e integraciones</li>
+                                <li style="font-size: 1.125rem;">Definición de KPIs y métricas de éxito</li>
+                            </ul>
+                        </div>
+
+                        <div class="problem" style="background: linear-gradient(135deg, #e0e7ff, #c7d2fe); border-color: #6366f1;">
+                            <h3 style="color: #4338ca;">Paso 2: Piloto</h3>
+                            <ul>
+                                <li style="font-size: 1.125rem;">Selección de primera feria (NextCar, Meditech, FILBo)</li>
+                                <li style="font-size: 1.125rem;">Mapeo de user journeys y flujos</li>
+                                <li style="font-size: 1.125rem;">Testing con usuarios beta</li>
+                            </ul>
+                        </div>
+
+                        <div class="problem" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-color: #16a34a;">
+                            <h3 style="color: #065f46;">Paso 3: Lanzamiento</h3>
+                            <ul>
+                                <li style="font-size: 1.125rem;">Entrenamiento con knowledge base</li>
+                                <li style="font-size: 1.125rem;">Monitoreo en tiempo real</li>
+                                <li style="font-size: 1.125rem;">Optimización continua</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="callout" style="margin-top: auto;">
+                        <strong>Javier Polo</strong> - CEO, Neero.ai<br>
+                        📧 javier@neero.ai | 🌐 neero.ai
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- NAVIGATION -->
+        <div class="nav">
+            <button class="nav-btn" id="prev" onclick="changeSlide(-1)">← Anterior</button>
+            <span class="counter"><span id="current">1</span> / <span id="total">15</span></span>
+            <button class="nav-btn" id="next" onclick="changeSlide(1)">Siguiente →</button>
+        </div>
+    </div>
+
+    <script>
+        let curr = 0;
+        const slides = document.querySelectorAll('.slide');
+        const total = slides.length;
+
+        // Initialize
+        document.getElementById('total').textContent = total;
+        showSlide(curr);
+
+        function showSlide(n) {
+            // Remove active from all slides
+            slides.forEach(s => s.classList.remove('active'));
+
+            // Boundary checks
+            if (n >= total) curr = total - 1;
+            else if (n < 0) curr = 0;
+            else curr = n;
+
+            // Show current slide
+            slides[curr].classList.add('active');
+            document.getElementById('current').textContent = curr + 1;
+
+            // Update navigation buttons state
+            const prevBtn = document.getElementById('prev');
+            const nextBtn = document.getElementById('next');
+            prevBtn.disabled = curr === 0;
+            nextBtn.disabled = curr === total - 1;
+
+            // Slide-specific animations
+            triggerSlideAnimations(curr);
+        }
+
+        function triggerSlideAnimations(slideIndex) {
+            // Reset all chart animations first
+            document.querySelectorAll('.chart-fill').forEach(bar => {
+                bar.style.width = '0%';
+            });
+
+            // Slide 5 (index 4): WhatsApp stats with animated charts
+            if (slideIndex === 4) {
+                setTimeout(() => {
+                    document.querySelectorAll('.chart-fill').forEach(bar => {
+                        bar.style.width = bar.getAttribute('data-width');
+                    });
+                }, 150);
+            }
+        }
+
+        function changeSlide(dir) {
+            showSlide(curr + dir);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'Left') {
+                e.preventDefault();
+                changeSlide(-1);
+            }
+            if (e.key === 'ArrowRight' || e.key === 'Right') {
+                e.preventDefault();
+                changeSlide(1);
+            }
+            // Home key: go to first slide
+            if (e.key === 'Home') {
+                e.preventDefault();
+                showSlide(0);
+            }
+            // End key: go to last slide
+            if (e.key === 'End') {
+                e.preventDefault();
+                showSlide(total - 1);
+            }
+            // Space or Enter: next slide
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                if (curr < total - 1) changeSlide(1);
+            }
+        });
+
+        // Touch/swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - next slide
+                    changeSlide(1);
+                } else {
+                    // Swipe right - previous slide
+                    changeSlide(-1);
+                }
+            }
+        }
+
+        // Prevent default scroll behavior on arrow keys
+        window.addEventListener('keydown', e => {
+            if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
